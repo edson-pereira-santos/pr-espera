@@ -81,9 +81,9 @@ Só que a diferença dentro de uma mesma faixa é maior que entre faixas. Entre 
 
 Nos projetos com até 10 pessoas, só 16% dos PRs passam por revisão formal no GitHub (mediana de 16 projetos). Em metade deles, menos de 20% dos PRs são revisados. Os 7 da tabela são justamente os que revisam pelo GitHub.
 
-Isso não quer dizer que equipe pequena não revisa. É comum, e é o que faço na minha equipe, revisar em par ou com todos sentados juntos antes de subir o código. Nesse caso o PR vira só o registro de algo que já foi revisado, e esperar uma aprovação formal não faz sentido. Essa revisão não deixa rastro no GitHub, então a medida acima não serve para equipes assim.
+Isso não quer dizer que equipe pequena não revisa. É comum revisar em par ou com todos sentados juntos antes de subir o código. Nesse caso o PR vira só o registro de algo que já foi revisado, e esperar uma aprovação formal não faz sentido. Essa revisão não deixa rastro no GitHub, então a medida acima não serve para equipes assim.
 
-## O que eu faço com isso
+## O que fazer com isso
 
 1. **Responda com dois números, não com a média.** Quando alguém perguntar quando o PR vai ser revisado, a resposta tem a forma "metade sai em 10 h; 8 em 10 saem em até 57 h", com os números da sua equipe. A pessoa fica sabendo o normal e o pior caso razoável.
 2. **Meta de revisão no P80 da própria equipe.** Uma meta na média parece o caso normal, mas já é estourada por 1 em cada 5 PRs. Com a meta no P80, a equipe sabe de antemão que 2 em 10 passam dela. Um mês em que passam 4 em 10 mostra que algo mudou.
