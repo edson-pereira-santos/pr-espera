@@ -2,3 +2,6 @@
 __pycache__/
 .pytest_cache/
 *.png
+rascunho-artigo.md
+amostra.log
+dados/
