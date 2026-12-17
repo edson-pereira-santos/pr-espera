@@ -159,30 +159,72 @@ def analisar_amostra(grafico: Path | None = Path("espera_por_equipe.png")) -> di
               f" {f['p90']:5.1f}h  {f['acima_media']:13.0%}  {f['revisados']:10.0%}")
     if grafico and faixas:
         _grafico(faixas, grafico)
+        _grafico(faixas, grafico.with_name(grafico.stem + "_en" + grafico.suffix), "en")
     return faixas
 
 
-def _grafico(faixas: dict, caminho: Path) -> None:
+# Paleta e fontes do site edson.eti.br (app/globals.css). Cada medida tem a cor
+# que usa no cartão da home: P50 royal (o caso típico), média tinta, P80 violeta.
+CORES = {"papel": "#f8f9fb", "tinta": "#1b1830", "corpo": "#2c2944", "cinza": "#5b5670",
+         "borda": "#e6e6ef", "p50": "#2743c7", "media": "#1b1830", "p80": "#7c5cff"}
+FONTES = {"titulo": ["Fraunces", "Georgia", "DejaVu Serif"],
+          "texto": ["Inter", "Segoe UI", "DejaVu Sans"],
+          "mono": ["JetBrains Mono", "Consolas", "DejaVu Sans Mono"]}
+TEXTOS = {
+    "pt": {"medidas": ("P50", "média", "P80"), "pessoas": "pessoas", "repos": "repos",
+           "eixo": "horas até a primeira revisão",
+           "titulo": "Espera pela primeira revisão, por tamanho da equipe",
+           "nota": "mediana dos repositórios em cada faixa",
+           "faixas": {}},
+    "en": {"medidas": ("P50", "average", "P80"), "pessoas": "people", "repos": "repos",
+           "eixo": "hours to first review",
+           "titulo": "Wait for the first review, by team size",
+           "nota": "median of the repositories in each band",
+           "faixas": {"até 10": "up to 10", "11 a 30": "11 to 30", "31 a 100": "31 to 100",
+                      "mais de 100": "over 100"}},
+}
+
+
+def _grafico(faixas: dict, caminho: Path, idioma: str = "pt") -> None:
+    import logging
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 
+    t = TEXTOS[idioma]
+    c = CORES
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": FONTES["texto"],
+                         "font.serif": FONTES["titulo"], "font.monospace": FONTES["mono"],
+                         "text.color": c["corpo"], "axes.labelcolor": c["cinza"],
+                         "xtick.color": c["corpo"], "ytick.color": c["cinza"]})
     nomes = list(faixas)
-    medidas = [("p50", "P50"), ("media", "média"), ("p80", "P80")]
-    fig, ax = plt.subplots(figsize=(8, 4.5), dpi=150)
+    medidas = list(zip(("p50", "media", "p80"), t["medidas"]))
+    fig, ax = plt.subplots(figsize=(8, 4.8), dpi=150, facecolor=c["papel"])
+    ax.set_facecolor(c["papel"])
     largura = 0.8 / len(medidas)
     for i, (chave, rotulo) in enumerate(medidas):
         xs = [j + i * largura for j in range(len(nomes))]
-        barras = ax.bar(xs, [faixas[n][chave] for n in nomes], largura, label=rotulo)
-        ax.bar_label(barras, fmt="%.0f h", fontsize=8)
+        barras = ax.bar(xs, [faixas[n][chave] for n in nomes], largura * 0.92,
+                        label=rotulo, color=c[chave], zorder=3)
+        ax.bar_label(barras, fmt="%.0f h", fontsize=8, family="monospace",
+                     color=c["tinta"], padding=3)
     ax.set_xticks([j + largura for j in range(len(nomes))],
-                  [f"{n} pessoas\n({faixas[n]['repos']} repos)" for n in nomes])
-    ax.set_ylabel("horas até a primeira revisão")
-    ax.set_title("Espera pela primeira revisão, por tamanho da equipe (mediana dos repositórios)")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False)
-    fig.tight_layout()
-    fig.savefig(caminho)
+                  [f"{t['faixas'].get(n, n)} {t['pessoas']}\n({faixas[n]['repos']} {t['repos']})"
+                   for n in nomes], fontsize=9)
+    ax.tick_params(axis="x", length=0)
+    ax.tick_params(axis="y", labelsize=8)
+    for r in ax.get_yticklabels():
+        r.set_family("monospace")
+    ax.set_ylabel(t["eixo"], fontsize=9)
+    ax.grid(axis="y", color=c["borda"], linewidth=0.8, zorder=0)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.spines["bottom"].set_color(c["borda"])
+    fig.text(0.02, 0.955, t["titulo"], family="serif", fontsize=14, weight=600, color=c["tinta"])
+    fig.text(0.02, 0.905, t["nota"], fontsize=9, color=c["cinza"])
+    ax.legend(frameon=False, loc="upper left", ncols=3, fontsize=9, bbox_to_anchor=(0, 1.04))
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.savefig(caminho, facecolor=c["papel"])
 
 
 if __name__ == "__main__":
