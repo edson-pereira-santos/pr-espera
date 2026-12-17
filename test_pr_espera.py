@@ -40,6 +40,15 @@ def test_primeira_revisao_ignora_o_proprio_autor():
     assert primeira_revisao_horas("2026-01-01T00:00:00Z", "ana", []) is None
 
 
+def test_revisao_de_robo_nao_conta():
+    revs = [
+        {"submittedAt": "2026-01-01T00:05:00Z", "author": {"login": "copilot-pull-request-reviewer", "__typename": "Bot"}},
+        {"submittedAt": "2026-01-01T04:00:00Z", "author": {"login": "bia", "__typename": "User"}},
+    ]
+    assert primeira_revisao_horas("2026-01-01T00:00:00Z", "ana", revs) == 4
+    assert primeira_revisao_horas("2026-01-01T00:00:00Z", "ana", revs[:1]) is None
+
+
 def test_analisar_csv_sintetico(tmp_path):
     rnd = random.Random(42)
     caminho = tmp_path / "exemplo_repo.csv"

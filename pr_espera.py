@@ -28,8 +28,8 @@ query($q: String!, $cursor: String) {
     nodes {
       ... on PullRequest {
         number createdAt mergedAt additions deletions
-        author { login }
-        reviews(first: 5) { nodes { submittedAt author { login } } }
+        author { login __typename }
+        reviews(first: 10) { nodes { submittedAt author { login __typename } } }
       }
     }
   }
@@ -73,10 +73,17 @@ def faixa(linhas: int) -> str:
     raise ValueError(linhas)
 
 
+def e_bot(conta: dict | None) -> bool:
+    """Conta automática: tipo Bot na API ou login com [bot] (ex.: o revisor do Copilot)."""
+    conta = conta or {}
+    return conta.get("__typename") == "Bot" or conta.get("login", "").endswith("[bot]")
+
+
 def primeira_revisao_horas(criado: str, autor: str, revisoes: list[dict]) -> float | None:
-    """Horas entre a abertura e a primeira revisão de outra pessoa."""
+    """Horas entre a abertura e a primeira revisão de outra pessoa (robôs não contam)."""
     datas = [r["submittedAt"] for r in revisoes
-             if r.get("submittedAt") and (r.get("author") or {}).get("login") != autor]
+             if r.get("submittedAt") and not e_bot(r.get("author"))
+             and (r.get("author") or {}).get("login") != autor]
     if not datas:
         return None
     t0 = datetime.fromisoformat(criado.replace("Z", "+00:00"))
@@ -93,10 +100,14 @@ def ler_csv(caminho: Path) -> list[dict]:
 # ---------------------------------------------------------------- coleta ---
 
 def _post(sessao, q: str, cursor: str | None) -> dict:
-    for tentativa in range(5):
+    for tentativa in range(6):
         r = sessao.post(API, json={"query": QUERY, "variables": {"q": q, "cursor": cursor}})
-        if r.status_code == 200 and "errors" not in r.json():
-            return r.json()["data"]["search"]
+        try:
+            corpo = r.json()
+        except ValueError:  # 502/504 da API vêm em HTML; tenta de novo
+            corpo = {"errors": "resposta sem JSON"}
+        if r.status_code == 200 and "errors" not in corpo:
+            return corpo["data"]["search"]
         time.sleep(2 ** tentativa)
     raise RuntimeError(f"falha na API: {r.status_code} {r.text[:300]}")
 
@@ -119,7 +130,7 @@ def coletar(repo: str, inicio: date, fim: date, saida: Path) -> int:
             pagina = _post(sessao, q, cursor)
             for pr in pagina["nodes"]:
                 autor = (pr.get("author") or {}).get("login", "")
-                if autor.endswith("[bot]"):
+                if e_bot(pr.get("author")):
                     continue
                 h = primeira_revisao_horas(pr["createdAt"], autor, pr["reviews"]["nodes"])
                 linhas.append({"numero": pr["number"], "criado": pr["createdAt"],

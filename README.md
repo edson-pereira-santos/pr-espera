@@ -11,8 +11,8 @@ com frequência; o P80 é uma promessa mais honesta.
 
     pip install -r requirements.txt
     set GITHUB_TOKEN=...        # token só de leitura (repositórios públicos)
-    python pr_espera.py coletar facebook/react 2026-06-01 2026-12-01
-    python pr_espera.py analisar dados/facebook_react.csv
+    python pr_espera.py coletar react/react 2026-06-01 2026-12-01
+    python pr_espera.py analisar dados/react_react.csv
 
 Regras: só PRs mesclados; bots ficam de fora; a primeira revisão é a primeira de
 outra pessoa que não o autor; PRs sem revisão não entram no cálculo.
