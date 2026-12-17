@@ -112,7 +112,7 @@ def _post(sessao, q: str, cursor: str | None) -> dict:
     raise RuntimeError(f"falha na API: {r.status_code} {r.text[:300]}")
 
 
-def coletar(repo: str, inicio: date, fim: date, saida: Path) -> int:
+def coletar(repo: str, inicio: date, fim: date, saida: Path, janela_dias: int = 7) -> int:
     import requests
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
@@ -121,9 +121,9 @@ def coletar(repo: str, inicio: date, fim: date, saida: Path) -> int:
     sessao.headers["Authorization"] = f"bearer {token}"
     linhas = []
     d = inicio
-    # A busca do GitHub devolve no máximo 1000 itens: vai de 7 em 7 dias.
+    # A busca do GitHub devolve no máximo 1000 itens: vai em janelas (7 dias por padrão).
     while d < fim:
-        ate = min(d + timedelta(days=7), fim)
+        ate = min(d + timedelta(days=janela_dias), fim)
         q = f"repo:{repo} is:pr is:merged created:{d}..{ate - timedelta(days=1)}"
         cursor = None
         while True:
@@ -133,7 +133,7 @@ def coletar(repo: str, inicio: date, fim: date, saida: Path) -> int:
                 if e_bot(pr.get("author")):
                     continue
                 h = primeira_revisao_horas(pr["createdAt"], autor, pr["reviews"]["nodes"])
-                linhas.append({"numero": pr["number"], "criado": pr["createdAt"],
+                linhas.append({"numero": pr["number"], "criado": pr["createdAt"], "autor": autor,
                                "linhas": pr["additions"] + pr["deletions"],
                                "horas": "" if h is None else round(h, 3)})
             if not pagina["pageInfo"]["hasNextPage"]:
@@ -142,7 +142,7 @@ def coletar(repo: str, inicio: date, fim: date, saida: Path) -> int:
         d = ate
     saida.parent.mkdir(parents=True, exist_ok=True)
     with open(saida, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["numero", "criado", "linhas", "horas"])
+        w = csv.DictWriter(f, fieldnames=["numero", "criado", "autor", "linhas", "horas"])
         w.writeheader()
         w.writerows(linhas)
     return len(linhas)
