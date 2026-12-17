@@ -18,3 +18,5 @@ Regras: só PRs mesclados; bots ficam de fora; a primeira revisão é a primeira
 outra pessoa que não o autor; PRs sem revisão não entram no cálculo.
 
 Autor: Edson Pereira Santos · edson.eti.br
+
+Licença: MIT.
