@@ -1,10 +1,10 @@
 <!-- Rascunho completo para revisão do Edson. Números de 17/12/2026. -->
 
-# A média da revisão de código engana: o que 15 mil pull requests mostram
+# A média do tempo de revisão engana: o que 15 mil pull requests mostram
 
-Numa equipe de 11 a 30 pessoas, metade dos pull requests recebe a primeira revisão em até 10 horas. A média dá 55 horas. Quem diz "a revisão leva uns 2 dias" erra nos dois sentidos: o PR típico sai em meio dia, e 1 em cada 10 passa de 5 dias.
+Numa equipe de 11 a 30 pessoas, metade dos pull requests recebe a primeira revisão em até 10 horas. A média dá 55 horas. Quem diz "a revisão leva uns 2 dias" erra nos dois sentidos: o PR típico sai em menos de meio dia, e 1 em cada 10 passa de 5 dias.
 
-Medi isso em 52 projetos abertos do GitHub, com 15.002 PRs de junho a novembro de 2026. O padrão se repete em todos os tamanhos de equipe: a média cai no lugar do P80.
+Medi isso em 52 projetos abertos do GitHub, com 15.002 PRs de junho a novembro de 2026. O padrão se repete em todos os tamanhos de equipe: a média cai perto do P80.
 
 ![Espera pela primeira revisão por tamanho de equipe: P50, média e P80](espera_por_equipe.png)
 
@@ -17,7 +17,7 @@ Para cada PR, medi as horas entre a abertura e a primeira revisão feita por out
 Três regras de limpeza:
 
 1. PRs abertos por robôs (Dependabot, Renovate e afins) ficam de fora.
-2. Revisões de robôs não contam. Isso pesou: no VS Code, 88% das primeiras revisões eram do revisor automático do Copilot, que responde em minutos. Sem esse filtro, a espera mediana do VS Code caía de 1,1 h para 6 minutos.
+2. Revisões de robôs não contam. Isso pesou: no VS Code, 88% das primeiras revisões eram do revisor automático do Copilot, que responde em minutos. Sem esse filtro, a espera mediana do VS Code cairia de 1,1 h para 6 minutos.
 3. A revisão do próprio autor não conta.
 
 PRs mesclados sem nenhuma revisão formal ficam fora da conta de tempo. Eles aparecem só na proporção de PRs revisados de cada repositório.
@@ -57,11 +57,11 @@ Dos 80 repositórios sorteados, 79 foram coletados (um falhou na coleta) e 52 ti
 
 Em cada faixa, o número é a mediana dos repositórios.
 
-### 1. A média cai no lugar do P80
+### 1. A média cai perto do P80
 
 Em todas as faixas, só 21% a 24% dos PRs passam da média. Ou seja, a média funciona como um P80 disfarçado: parece o caso normal, mas é quase o pior caso aceitável.
 
-O motivo é o formato da espera. A maioria dos PRs é revisada rápido, e uns poucos ficam dias parados. Esses poucos puxam a média para cima. Nas três primeiras faixas, o PR típico (P50) é revisado 5 a 6 vezes mais rápido que a média.
+O motivo é o formato da espera. A maioria dos PRs é revisada rápido, e uns poucos ficam dias parados. Esses poucos puxam a média para cima. Nas três primeiras faixas, a média é 5 a 6 vezes o P50, o PR típico.
 
 Os três projetos grandes que medi antes mostram o mesmo formato, com tamanhos e jeitos de trabalhar muito diferentes:
 
@@ -69,13 +69,13 @@ Os três projetos grandes que medi antes mostram o mesmo formato, com tamanhos e
 - Kubernetes: P50 28 h, média 147 h, P80 175 h; 24% acima da média.
 - VS Code: P50 1,1 h, média 21 h, P80 6,9 h; 12% acima da média.
 
-É o achado mais firme do estudo: aparece em 52 projetos menores e em 3 gigantes.
+É o achado mais firme do estudo: aparece nos 52 projetos da amostra e nos 3 gigantes.
 
-### 2. Equipe maior tende a esperar mais, mas cada equipe pesa mais que o tamanho
+### 2. Equipe maior tende a esperar mais, mas o tamanho explica pouco
 
-O P50 sobe de 8 h para 10 h e depois 15 h. O P80 sobe de 39 h para 57 h e 86 h. A tendência existe.
+Nas três primeiras faixas, o P50 sobe de 8 h para 10 h e depois 15 h. O P80 sobe de 39 h para 57 h e 86 h. A tendência existe.
 
-Só que a diferença dentro de uma mesma faixa é maior que entre faixas. Entre as equipes de 11 a 30 pessoas, o P80 vai de 24 h a 114 h, comparando o primeiro e o terceiro quartil. Duas equipes do mesmo tamanho podem esperar 5 vezes mais uma que a outra. O tamanho não explica sozinho; o jeito de trabalhar explica mais.
+Só que a diferença dentro de uma mesma faixa é maior que entre faixas. Entre as equipes de 11 a 30 pessoas, o P80 vai de 24 h a 114 h, comparando o primeiro e o terceiro quartil. Duas equipes do mesmo tamanho podem esperar 5 vezes mais uma que a outra. O tamanho não explica sozinho. O que pesa mais fica fora destes dados: rotina de revisão, fuso, quanto do trabalho é voluntário.
 
 ### 3. Equipe pequena revisa de outro jeito
 
@@ -85,13 +85,13 @@ Isso não quer dizer que equipe pequena não revisa. É comum, e é o que faço 
 
 ## O que eu faço com isso
 
-1. **Responda com dois números, não com a média.** Quando alguém perguntar quando o PR vai ser revisado, a resposta é "metade sai em 10 h; 8 em 10 saem em até 57 h". A pessoa fica sabendo o normal e o pior caso razoável.
-2. **Meta de revisão no P80 da própria equipe.** Uma meta na média é estourada por 1 em cada 5 PRs sem ninguém ter feito nada de errado. A meta no P80 só dispara quando algo saiu do padrão.
+1. **Responda com dois números, não com a média.** Quando alguém perguntar quando o PR vai ser revisado, a resposta tem a forma "metade sai em 10 h; 8 em 10 saem em até 57 h", com os números da sua equipe. A pessoa fica sabendo o normal e o pior caso razoável.
+2. **Meta de revisão no P80 da própria equipe.** Uma meta na média parece o caso normal, mas já é estourada por 1 em cada 5 PRs. Com a meta no P80, a equipe sabe de antemão que 2 em 10 passam dela. Um mês em que passam 4 em 10 mostra que algo mudou.
 3. **Olhe a cauda, não a média.** Os PRs que passam do P80 são os que travam entregas. Um aviso do tipo "este PR já espera mais que 8 em cada 10" aponta direto para eles, e é ali que vale agir.
 
 E um quarto, para equipe pequena: antes de perguntar quanto a revisão demora, decida como a equipe revisa. Se é em par ou em grupo antes de subir, essa é a revisão, e o PR não precisa esperar ninguém.
 
-Para medir a sua equipe em vez de usar os meus números, o código abaixo roda em qualquer repositório, inclusive privado, com um token do GitHub.
+Para medir a sua equipe em vez de usar os meus números, o código no fim do texto roda em qualquer repositório, inclusive privado, com um token do GitHub.
 
 ## Limitações
 
